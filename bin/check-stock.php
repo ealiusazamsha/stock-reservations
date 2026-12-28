@@ -3,7 +3,8 @@
 //
 // For cron: compares each item's `reserved` with its open holds. It only reads.
 // Silent with exit code 0 when all is well; one line per difference and exit code 1 when not.
-//   DB_HOST=127.0.0.1 DB_USER=... DB_PASS=... DB_NAME=... php bin/check-stock.php
+// Needs DB_HOST, DB_USER, DB_PASS and DB_NAME in the environment. Keep the password in a file
+// that only the cron user can read, not in the crontab line.
 
 declare(strict_types=1);
 

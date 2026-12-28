@@ -8,6 +8,7 @@ jobs:
     strategy:
       matrix:
         php: ['8.1', '8.3']
+    container: php:${{ matrix.php }}-cli
     services:
       mariadb:
         image: mariadb:10.11
@@ -16,19 +17,15 @@ jobs:
           MARIADB_USER: test
           MARIADB_PASSWORD: only-for-this-test
           MARIADB_RANDOM_ROOT_PASSWORD: '1'
-        ports: ['3306:3306']
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: mysqli
+      - run: docker-php-ext-install mysqli
       - run: php tests/test.php
         env:
-          DB_HOST: 127.0.0.1
+          DB_HOST: mariadb
           DB_USER: test
           DB_PASS: only-for-this-test
           DB_NAME: sample_test

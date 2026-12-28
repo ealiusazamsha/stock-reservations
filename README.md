@@ -1,6 +1,6 @@
 # Stock holds for orders from several shops
 
-When one item is for sale in several shops, two orders can want the last unit at the same moment, and a shop can send the same order twice. This small class holds stock so that the last unit isn't sold twice and a repeated order counts once.
+When one item is for sale in several shops, two orders can want the last unit at the same moment, and a shop can send the same order twice. This small class holds stock so that the last unit isn't held twice and a repeated order counts once.
 
 - `src/StockReservations.php`: plain PHP 8.1 or newer with mysqli, no framework
 - `schema.sql`: two tables, for MariaDB
@@ -29,6 +29,7 @@ Use an empty test database whose name ends in `_test`, because its tables are dr
 
 ## Known limits
 
+- Shipping isn't here. An order that ships would have to close its hold and lower `on_hand` in one transaction.
 - One warehouse, and no partly cancelled order lines.
 - A hold stays until it is released. Nothing ends it by itself.
 - A cancellation that arrives before its order finds nothing to release, and the order is then held when it comes.

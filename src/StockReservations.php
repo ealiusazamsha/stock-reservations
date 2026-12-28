@@ -22,11 +22,15 @@ final class StockReservations
     private const MAX_ORDER_LINE = 64;
 
     private const DUPLICATE_KEY = 1062;
+    private const EXCEPTIONS_ON = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
 
     public function __construct(private mysqli $db)
     {
-        // The default since PHP 8.1. Set here in case the application turned it off.
-        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        // Without exceptions a failed query would pass unnoticed. They are the default since PHP 8.1.
+        // Older code may have turned them off for itself, so this refuses instead of changing the setting.
+        if (((new mysqli_driver())->report_mode & self::EXCEPTIONS_ON) !== self::EXCEPTIONS_ON) {
+            throw new LogicException('StockReservations needs mysqli to throw exceptions.');
+        }
     }
 
     /**

@@ -20,11 +20,13 @@ function connect(): mysqli
     return new mysqli(getenv('DB_HOST') ?: '127.0.0.1', (string) getenv('DB_USER'), (string) getenv('DB_PASS'), $name);
 }
 
-// One buyer in a process of its own, for the last test.
+// One buyer in a process of its own, for the tests with many orders at once.
 if (($argv[1] ?? '') === 'buyer') {
     usleep(max(0, (int) ((float) $argv[3] * 1e6 - microtime(true) * 1e6)));
     try {
         echo (new StockReservations(connect()))->reserve('shop', $argv[2], (int) $argv[4], 1);
+    } catch (mysqli_sql_exception) {
+        echo 'database error';
     } catch (RuntimeException) {
         echo 'refused';
     }
@@ -130,6 +132,10 @@ checkRefused(
     fn () => $stock->reserve('shop', str_repeat('x', 65), 1, 1)
 );
 check('none of those changed the stock', 2, reservedNow());
+
+mysqli_report(MYSQLI_REPORT_OFF);
+checkRefused('a connection that hides errors is refused', LogicException::class, fn () => new StockReservations($db));
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 start(5);
 $count = sendTogether(array_map(fn (int $i): array => ["B-$i", 1], range(1, 20)));
